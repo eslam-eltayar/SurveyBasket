@@ -14,7 +14,7 @@ namespace SurveyBasket.Services
                 .ProjectToType<UserProfileResponse>()
                 .SingleAsync(cancellationToken);
 
-            return Result.Success(user);
+            return Result.Success(user);          
         }
 
         public async Task<Result> UpdateProfileAsync(string userId, UpdateProfileRequest request)
@@ -25,7 +25,7 @@ namespace SurveyBasket.Services
 
             //await _userManager.UpdateAsync(user!);
 
-            /// *** Use Execute Update to improve Performance
+            /// *** Use Execute Update to improve Performance *** 
 
             await _userManager.Users
                     .Where(x => x.Id == userId)

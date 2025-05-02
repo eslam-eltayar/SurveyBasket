@@ -47,7 +47,9 @@ app.UseHangfireDashboard("/jobs", new DashboardOptions
 #region Configure Recurring Jobs - Send Notifications
 
 var scopeFactory = app.Services.GetRequiredService<IServiceScopeFactory>();
+
 using var scope = scopeFactory.CreateScope();
+
 var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
 
 RecurringJob.AddOrUpdate("SendNewPollsNotification", () => notificationService.SendNewPollsNotification(null), Cron.Daily);

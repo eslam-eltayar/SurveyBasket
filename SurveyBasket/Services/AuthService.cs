@@ -6,6 +6,7 @@ using SurveyBasket.Authentication;
 using SurveyBasket.Helpers;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
 namespace SurveyBasket.Services;
@@ -16,7 +17,8 @@ public class AuthService(
     IJwtProvider jwtProvider,
     ILogger<AuthService> logger,
     IEmailSender emailService,
-    IHttpContextAccessor httpContextAccessor) : IAuthService
+    IHttpContextAccessor httpContextAccessor,
+    ApplicationDbContext context) : IAuthService
 {
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
@@ -24,6 +26,7 @@ public class AuthService(
     private readonly ILogger<AuthService> _logger = logger;
     private readonly IEmailSender _emailService = emailService;
     private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+    private readonly ApplicationDbContext _context = context;
 
     private readonly int _refreshTokenExpiryDays = 14;
 
@@ -37,7 +40,9 @@ public class AuthService(
 
         if (result.Succeeded)
         {
-            var (token, expiresIn) = _jwtProvider.GenerateToken(user);
+            var (userRoles, userPermissions) = await GetUserRolesAndPermissions(user, cancellationToken);
+
+            var (token, expiresIn) = _jwtProvider.GenerateToken(user, userRoles, userPermissions);
 
             var refreshToken = GenerateRefreshToken();
 
@@ -87,7 +92,9 @@ public class AuthService(
 
         userRefreshToken.RevokedOn = DateTime.UtcNow;
 
-        var (newToken, expiresIn) = _jwtProvider.GenerateToken(user);
+        var (userRoles, userPermissions) = await GetUserRolesAndPermissions(user, cancellationToken);
+
+        var (newToken, expiresIn) = _jwtProvider.GenerateToken(user, userRoles, userPermissions);
 
         var newRefreshToken = GenerateRefreshToken();
 
@@ -193,7 +200,11 @@ public class AuthService(
         var result = await _userManager.ConfirmEmailAsync(user, code);
 
         if (result.Succeeded)
+        {
+            await _userManager.AddToRoleAsync(user, DefaultRoles.Member); // add new user to member role by default
+
             return Result.Success();
+        }
 
         var error = result.Errors.First();
 
@@ -304,4 +315,35 @@ public class AuthService(
 
         await Task.CompletedTask;
     }
+
+    private async Task<(IEnumerable<string> roles, IEnumerable<string> permissions)> GetUserRolesAndPermissions(ApplicationUser user, CancellationToken cancellationToken)
+    {
+        var userRoles = await _userManager.GetRolesAsync(user);
+
+        //var userPermissions = await _context.Roles
+        //        .Join(_context.RoleClaims,
+        //            role => role.Id,
+        //            claim => claim.RoleId,
+        //            (role, claim) => new { role, claim }
+        //        )
+        //        .Where(x => userRoles.Contains(x.role.Name!))
+        //        .Select(x => x.claim.ClaimValue!)
+        //        .Distinct()
+        //        .ToListAsync(cancellationToken);
+
+        // Query Syntax
+
+        var userPermissions = await (from role in _context.Roles
+                                     join claim in _context.RoleClaims
+                                     on role.Id equals claim.RoleId
+                                     where userRoles.Contains(role.Name!)
+                                     select claim.ClaimValue!)
+                                     .Distinct()
+                                     .ToListAsync(cancellationToken);
+
+        return (userRoles, userPermissions);
+    }
+
+    
+
 }
