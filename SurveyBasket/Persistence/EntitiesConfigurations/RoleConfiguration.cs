@@ -13,6 +13,7 @@ public class RoleConfiguration : IEntityTypeConfiguration<ApplicationRole>
                 Name = DefaultRoles.Admin,
                 NormalizedName = DefaultRoles.Admin.ToUpper(),
                 ConcurrencyStamp = DefaultRoles.AdminRoleConcurrencyStamp,
+                IsDefault = false
 
             },
             new ApplicationRole
@@ -22,6 +23,7 @@ public class RoleConfiguration : IEntityTypeConfiguration<ApplicationRole>
                 Name = DefaultRoles.Member,
                 NormalizedName = DefaultRoles.Member.ToUpper(),
                 ConcurrencyStamp = DefaultRoles.MemberRoleConcurrencyStamp,
+                IsDefault = true,
             }
         );
     }

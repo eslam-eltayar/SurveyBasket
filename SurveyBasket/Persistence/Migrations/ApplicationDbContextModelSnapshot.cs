@@ -310,7 +310,7 @@ namespace SurveyBasket.Persistence.Migrations
                         {
                             Id = "211DB992-BA16-4A64-8EFB-3662AE91665",
                             ConcurrencyStamp = "DEBA2623-F963-4F2A-9E45-410A3DD66978",
-                            IsDefault = false,
+                            IsDefault = true,
                             IsDeleted = false,
                             Name = "Member",
                             NormalizedName = "MEMBER"
@@ -404,7 +404,7 @@ namespace SurveyBasket.Persistence.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@SURVEY-BASKET.COM",
                             NormalizedUserName = "ADMIN@SURVEY-BASKET.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEGAxwkGeKHPcPY9/SRH852AOE+svQtr5zGJQvPj/rqy50A+jyt/bMFYRm5Of/r04eQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHML5Ru8j0siWlyQs0t7xFmWUGxHGWZ/whMsk8NaJ6FSzYIHx3D0nFSOKcyP3KxCzQ==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "B442C9DE776A4EDABC0EDCA18F0BF9DC",
                             TwoFactorEnabled = false,
