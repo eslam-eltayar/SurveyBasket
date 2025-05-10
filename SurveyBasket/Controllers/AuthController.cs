@@ -26,14 +26,14 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
     public async Task<IActionResult> RefreshTokenAsync([FromBody] RefreshTokenRequest request, CancellationToken cancellationToken)
     {
         var authResult = await _authService.GetRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
-        return authResult is null ? BadRequest("Invalid token/refresh token") : Ok(authResult);
+        return authResult.IsSuccess ? Ok(authResult.Value) : authResult.ToProblem();
     }
 
     [HttpPut("revoke-refresh-token")]
     public async Task<IActionResult> RevokeRefreshTokenAsync([FromBody] RefreshTokenRequest request, CancellationToken cancellationToken)
     {
         var result = await _authService.RevokeRefreshTokenAsync(request.Token, request.RefreshToken, cancellationToken);
-        return result ? Ok() : BadRequest("Invalid token/refresh token");
+        return result.IsSuccess ? Ok(result) : result.ToProblem();
     }
 
     [HttpPost("register")]

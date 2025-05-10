@@ -341,6 +341,9 @@ namespace SurveyBasket.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("IsDisabled")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -400,11 +403,12 @@ namespace SurveyBasket.Persistence.Migrations
                             Email = "admin@survey-basket.com",
                             EmailConfirmed = true,
                             FirstName = "Survey Basket",
+                            IsDisabled = false,
                             LastName = "Admin",
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@SURVEY-BASKET.COM",
                             NormalizedUserName = "ADMIN@SURVEY-BASKET.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEHML5Ru8j0siWlyQs0t7xFmWUGxHGWZ/whMsk8NaJ6FSzYIHx3D0nFSOKcyP3KxCzQ==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEF5sEISgdMRz9HQoKTXBa3qgYdkM4fFsxpMJoKaw2gcYInatVWWbwWg1zKZhs5+xRw==",
                             PhoneNumberConfirmed = false,
                             SecurityStamp = "B442C9DE776A4EDABC0EDCA18F0BF9DC",
                             TwoFactorEnabled = false,
