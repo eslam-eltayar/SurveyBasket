@@ -11,7 +11,7 @@ using SurveyBasket.Settings;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Hangfire;
 using SurveyBasket.Authentication.Filters;
-
+using SurveyBasket.Health;
 namespace SurveyBasket;
 
 public static class DependencyInjection
@@ -72,6 +72,13 @@ public static class DependencyInjection
 
 
         services.AddHttpContextAccessor(); // To access the current HttpContext in services
+
+        services.AddHealthChecks()
+            .AddSqlServer(name: "database", connectionString: connectionString)
+            .AddHangfire(options => { options.MinimumAvailableServers = 1; })
+            .AddUrlGroup(name:"googleApi", uri: new Uri("https://www.google.com"), tags: ["api"])
+            .AddUrlGroup(name:"metaApi", uri: new Uri("https://www.facebook.com"), tags: ["api"])
+            .AddCheck<MailProviderHealthCheck>(name:"Mail Provider");
 
         services.Configure<MailSettings>(configuration.GetSection(nameof(MailSettings))); // Bind MailSettings section to the MailSettings class
 
@@ -155,7 +162,7 @@ public static class DependencyInjection
             options.Lockout.AllowedForNewUsers = true;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             options.Lockout.MaxFailedAccessAttempts = 5;
-           
+
         });
 
         return services;

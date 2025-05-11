@@ -3,6 +3,8 @@ using Hangfire.Dashboard;
 using HangfireBasicAuthenticationFilter;
 using Serilog;
 using SurveyBasket;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using HealthChecks.UI.Client;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,7 +34,7 @@ app.UseHttpsRedirection();
 
 app.UseHangfireDashboard("/jobs", new DashboardOptions
 {
-    Authorization = 
+    Authorization =
     [
         new HangfireCustomBasicAuthenticationFilter
         {
@@ -62,5 +64,16 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.UseExceptionHandler(); // Use the global exception handler
+
+app.MapHealthChecks("_health", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
+
+app.MapHealthChecks("_health-check-api", new HealthCheckOptions
+{
+    Predicate = x=>x.Tags.Contains("api"),
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
