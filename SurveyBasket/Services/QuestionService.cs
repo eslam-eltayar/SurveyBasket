@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Caching.Hybrid;
 using SurveyBasket.Contracts.Answers;
+using SurveyBasket.Contracts.Common;
 using SurveyBasket.Contracts.Questions;
+using System.Linq.Dynamic.Core;
 
 namespace SurveyBasket.Services
 {
@@ -75,27 +77,36 @@ namespace SurveyBasket.Services
             return Result.Success(questions);
         }
 
-        public async Task<Result<IEnumerable<QuestionResponse>>> GetAllAsync(int pollId, CancellationToken cancellationToken = default)
+        public async Task<Result<PaginatedList<QuestionResponse>>> GetAllAsync(int pollId, RequestFilters filters, CancellationToken cancellationToken = default)
         {
             var pollIsExist = await _context.Polls.AnyAsync(p => p.Id == pollId, cancellationToken);
 
             if (!pollIsExist)
-                return Result.Failure<IEnumerable<QuestionResponse>>(PollErrors.PollNotFound);
+                return Result.Failure<PaginatedList<QuestionResponse>>(PollErrors.PollNotFound);
 
-            var questions = await _context.Questions
-                .Where(x => x.PollId == pollId)
-                .Include(x => x.Answers)
-                //.Select(q => new QuestionResponse
-                //(
-                //    q.Id,
-                //    q.Content,
-                //    q.Answers.Select(a => new AnswerResponse(a.Id, a.Content))
-                //))
-                .ProjectToType<QuestionResponse>() // map Question entity to QuestionResponse using Mapster.
-                .AsNoTracking()
-                .ToListAsync(cancellationToken);
+            var query = _context.Questions
+                .Where(x => x.PollId == pollId);
 
-            return Result.Success<IEnumerable<QuestionResponse>>(questions);
+
+            if (!string.IsNullOrEmpty(filters.SearchValue))
+            {
+                query = query.Where(x => x.Content.Contains(filters.SearchValue));
+            }
+
+            if (!string.IsNullOrEmpty(filters.SortColumn))
+            {
+                query = query.OrderBy($"{filters.SortColumn} {filters.SortDirection}");
+                // using Dynamic LINQ to sort the query based on the filters.
+                // => System.Linq.Dynamic.Core;
+            }
+
+            var source = query.Include(x => x.Answers)
+              .ProjectToType<QuestionResponse>() // map Question entity to QuestionResponse using Mapster.
+              .AsNoTracking();
+
+            var questions = await PaginatedList<QuestionResponse>.CreateAsync(source, filters.PageNumber, filters.PageSize, cancellationToken);
+
+            return Result.Success(questions);
         }
 
         public async Task<Result<QuestionResponse>> GetAsync(int pollId, int id, CancellationToken cancellationToken = default)
