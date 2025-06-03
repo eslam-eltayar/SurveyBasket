@@ -12,6 +12,9 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Hangfire;
 using SurveyBasket.Authentication.Filters;
 using SurveyBasket.Health;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using SurveyBasket.Extensions;
 namespace SurveyBasket;
 
 public static class DependencyInjection
@@ -76,11 +79,85 @@ public static class DependencyInjection
         services.AddHealthChecks()
             .AddSqlServer(name: "database", connectionString: connectionString)
             .AddHangfire(options => { options.MinimumAvailableServers = 1; })
-            .AddUrlGroup(name:"googleApi", uri: new Uri("https://www.google.com"), tags: ["api"])
-            .AddUrlGroup(name:"metaApi", uri: new Uri("https://www.facebook.com"), tags: ["api"])
-            .AddCheck<MailProviderHealthCheck>(name:"Mail Provider");
+            .AddUrlGroup(name: "googleApi", uri: new Uri("https://www.google.com"), tags: ["api"])
+            .AddUrlGroup(name: "metaApi", uri: new Uri("https://www.facebook.com"), tags: ["api"])
+            .AddCheck<MailProviderHealthCheck>(name: "Mail Provider");
 
         services.Configure<MailSettings>(configuration.GetSection(nameof(MailSettings))); // Bind MailSettings section to the MailSettings class
+
+        services.AddRateLimiter(rateLimiterOptions =>
+        {
+            rateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            ///<summary>
+            /// Rate limiting policy for unauthenticated users based on their IP address.
+            /// </summary>
+            rateLimiterOptions.AddPolicy("ipLimiter", httpContext =>
+
+                RateLimitPartition.GetFixedWindowLimiter(
+
+                    partitionKey: httpContext.Connection.RemoteIpAddress?.ToString(),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 2,
+                        Window = TimeSpan.FromSeconds(20)
+                    }
+
+                )
+            );
+
+            ///<summary
+            /// Rate limiting policy for authenticated users based on their user ID. 
+            ///</summary>
+            rateLimiterOptions.AddPolicy("userLimiter", httpContext =>
+
+                RateLimitPartition.GetFixedWindowLimiter(
+
+                    partitionKey: httpContext.User.GetUserId(),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 2,
+                        Window = TimeSpan.FromSeconds(20)
+                    }
+
+                )
+            );
+
+            //rateLimiterOptions.AddConcurrencyLimiter("concurrency", options =>
+            //{
+            //    options.PermitLimit = 2;
+            //    options.QueueLimit = 1;
+            //    options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+            //});
+
+            //rateLimiterOptions.AddTokenBucketLimiter("token", options =>
+            //{
+            //    options.TokenLimit = 2 ;
+            //    options.QueueLimit = 1;
+            //    options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+            //    options.ReplenishmentPeriod = TimeSpan.FromSeconds(30);
+            //    options.TokensPerPeriod = 2; // add 2 tokens every 30 seconds to bucket 
+            //    options.AutoReplenishment = true; // Automatically replenish tokens
+            //});
+
+            //rateLimiterOptions.AddFixedWindowLimiter("fixed", options =>
+            //{
+            //    options.PermitLimit = 2; 
+            //    options.Window = TimeSpan.FromSeconds(20); // 30 seconds window: wait 20 seconds to reset the limit
+            //    options.QueueLimit = 1; 
+            //    options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst; 
+            //});
+
+            //rateLimiterOptions.AddSlidingWindowLimiter("sliding", options =>
+            //{
+            //    options.PermitLimit = 2;
+            //    options.Window = TimeSpan.FromSeconds(20); 
+            //    options.SegmentsPerWindow = 2; // 2 segments of 10 seconds each
+            //    options.QueueLimit = 1;
+            //    options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+            //});
+
+        });
 
         return services;
     }

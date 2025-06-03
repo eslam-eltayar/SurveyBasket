@@ -1,10 +1,14 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using SurveyBasket.Authentication;
 
 namespace SurveyBasket.Controllers;
 
 [Route("[controller]")]
 [ApiController]
+//[EnableRateLimiting("ipLimiter")]
+[EnableRateLimiting("userLimiter")]
+
 public class AuthController(IAuthService authService, ILogger<AuthController> logger) : ControllerBase
 {
     private readonly IAuthService _authService = authService;
@@ -37,6 +41,7 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
     }
 
     [HttpPost("register")]
+    [DisableRateLimiting]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
     {
         var authResult = await _authService.RegisterAsync(request, cancellationToken);
@@ -77,5 +82,4 @@ public class AuthController(IAuthService authService, ILogger<AuthController> lo
 
         return authResult.IsSuccess ? Ok() : authResult.ToProblem();
     }
-
 }

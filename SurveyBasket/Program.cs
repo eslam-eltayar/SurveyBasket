@@ -65,6 +65,8 @@ app.MapControllers();
 
 app.UseExceptionHandler(); // Use the global exception handler
 
+app.UseRateLimiter(); 
+
 app.MapHealthChecks("_health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
@@ -72,7 +74,7 @@ app.MapHealthChecks("_health", new HealthCheckOptions
 
 app.MapHealthChecks("_health-check-api", new HealthCheckOptions
 {
-    Predicate = x=>x.Tags.Contains("api"),
+    Predicate = x => x.Tags.Contains("api"),
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 });
 
