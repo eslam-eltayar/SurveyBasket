@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using SurveyBasket.Authentication.Filters;
 
@@ -7,9 +8,11 @@ namespace SurveyBasket.Controllers;
 //[DisableCors] // Disable CORS for this controller / Action
 //[EnableCors("AllowAll")] // Enable CORS for this controller / Action
 
+
+[ApiVersion(1)]
+[ApiVersion(2)]
 [Route("api/[controller]")]
 [ApiController]
-
 public class PollsController(IPollService pollService) : ControllerBase
 {
     private readonly IPollService _pollService = pollService;
@@ -18,8 +21,6 @@ public class PollsController(IPollService pollService) : ControllerBase
     [HasPermission(Permissions.GetPolls)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
-        //throw new Exception("This is a test exception");
-
         var result = await _pollService.GetAllAsync(cancellationToken);
 
         return result.IsSuccess
@@ -27,22 +28,33 @@ public class PollsController(IPollService pollService) : ControllerBase
             : result.ToProblem();
     }
 
+    [MapToApiVersion(1)]
     [HttpGet("current")]
     [Authorize(Roles = DefaultRoles.Member)]
-    public async Task<IActionResult> GetCurrent(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetCurrentV1(CancellationToken cancellationToken)
     {
-        //throw new Exception("This is a test exception");
-
-        var result = await _pollService.GetCurrentAsync(cancellationToken);
+        var result = await _pollService.GetCurrentAsyncV1(cancellationToken);
 
         return result.IsSuccess
             ? Ok(result.Value)
             : result.ToProblem();
     }
 
+    [MapToApiVersion(2)]
+    [HttpGet("current")]
+    [Authorize(Roles = DefaultRoles.Member)]
+    public async Task<IActionResult> GetCurrentV2(CancellationToken cancellationToken)
+    {
+        var result = await _pollService.GetCurrentAsyncV1(cancellationToken);
+
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : result.ToProblem();
+    }
+
+
     [HttpGet("{id}")]
     [HasPermission(Permissions.GetPolls)]
-
     public async Task<IActionResult> Get([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await _pollService.GetAsync(id, cancellationToken);

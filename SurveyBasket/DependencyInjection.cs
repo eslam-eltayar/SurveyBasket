@@ -15,6 +15,7 @@ using SurveyBasket.Health;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using SurveyBasket.Extensions;
+using Asp.Versioning;
 namespace SurveyBasket;
 
 public static class DependencyInjection
@@ -69,7 +70,6 @@ public static class DependencyInjection
         services.AddScoped<IRoleService, RoleService>();
 
 
-
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
 
@@ -85,6 +85,30 @@ public static class DependencyInjection
 
         services.Configure<MailSettings>(configuration.GetSection(nameof(MailSettings))); // Bind MailSettings section to the MailSettings class
 
+        services.AddRateLimiterService();
+
+        services.AddApiVersioning(options =>
+        {
+            options.DefaultApiVersion = new ApiVersion(1);
+            options.AssumeDefaultVersionWhenUnspecified = true; // Use default version if not specified
+            options.ReportApiVersions = true;
+            options.ApiVersionReader = new HeaderApiVersionReader("x-api-version");
+
+            //options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            //options.ApiVersionReader = new QueryStringApiVersionReader("api-version");
+            //options.ApiVersionReader = new MediaTypeApiVersionReader("x-api-version"); 
+        })
+        .AddApiExplorer(options =>
+        {
+            options.GroupNameFormat = "'v'V"; // Format for API version in the URL
+            options.SubstituteApiVersionInUrl = true; // Substitute the API version in the URL
+        });
+
+        return services;
+    }
+
+    private static IServiceCollection AddRateLimiterService(this IServiceCollection services)
+    {
         services.AddRateLimiter(rateLimiterOptions =>
         {
             rateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
