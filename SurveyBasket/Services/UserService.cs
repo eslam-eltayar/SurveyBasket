@@ -15,7 +15,7 @@ namespace SurveyBasket.Services
                       on u.Id equals ur.UserId
                       join r in _context.Roles
                       on ur.RoleId equals r.Id into roles
-                      where !roles.Any(x => x.Name == DefaultRoles.Member)
+                      where !roles.Any(x => x.Name == DefaultRoles.Member.Name)
                       select new
                       {
                           u.Id,
@@ -138,7 +138,7 @@ namespace SurveyBasket.Services
             if (await _userManager.FindByIdAsync(id) is not { } user)
                 return Result.Failure(UserErrors.UserNotFound);
 
-            var result = await _userManager.SetLockoutEndDateAsync(user,null);
+            var result = await _userManager.SetLockoutEndDateAsync(user, null);
 
             if (result.Succeeded)
                 return Result.Success();

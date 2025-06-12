@@ -1,5 +1,4 @@
-﻿using SurveyBasket.Contracts.Questions;
-using SurveyBasket.Contracts.Results;
+﻿using SurveyBasket.Contracts.Results;
 
 namespace SurveyBasket.Services
 {

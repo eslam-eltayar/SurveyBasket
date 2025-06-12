@@ -6,8 +6,6 @@ using SurveyBasket.Authentication;
 using SurveyBasket.Helpers;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading;
-using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
 
 namespace SurveyBasket.Services;
 
@@ -206,7 +204,7 @@ public class AuthService(
 
         if (result.Succeeded)
         {
-            await _userManager.AddToRoleAsync(user, DefaultRoles.Member); // add new user to member role by default
+            await _userManager.AddToRoleAsync(user, DefaultRoles.Member.Name); // add new user to member role by default
 
             return Result.Success();
         }
@@ -271,7 +269,7 @@ public class AuthService(
             return Result.Success(); // return success to avoid email enumeration
 
         if (!user.EmailConfirmed)
-            return Result.Failure(UserErrors.EmailNotConfirmed);
+            return Result.Failure(UserErrors.EmailNotConfirmed with { statusCode = StatusCodes.Status400BadRequest });
 
         var code = await _userManager.GeneratePasswordResetTokenAsync(user);
 

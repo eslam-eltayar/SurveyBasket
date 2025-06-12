@@ -15,10 +15,10 @@ public class RoleClaimConfiguration : IEntityTypeConfiguration<IdentityRoleClaim
         {
             adminClaims.Add(new IdentityRoleClaim<string>
             {
-                Id = i+1,
+                Id = i + 1,
                 ClaimType = Permissions.Type,
                 ClaimValue = permissions[i],
-                RoleId = DefaultRoles.AdminRoleId
+                RoleId = DefaultRoles.Admin.Id
 
             });
         }

@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using SurveyBasket.Authentication.Filters;
+﻿using SurveyBasket.Authentication.Filters;
 using SurveyBasket.Contracts.Roles;
 
 namespace SurveyBasket.Controllers
@@ -13,7 +11,7 @@ namespace SurveyBasket.Controllers
 
         [HttpGet("")]
         [HasPermission(Permissions.GetRoles)]
-        public async Task<IActionResult> GetAllRolesAsync([FromQuery] bool? includeDisabled, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> GetAllRolesAsync([FromQuery] bool includeDisabled, CancellationToken cancellationToken = default)
         {
             var roles = await _roleService.GetAllAsync(includeDisabled, cancellationToken);
             return Ok(roles);

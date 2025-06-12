@@ -13,7 +13,7 @@ public static class Permissions
     public const string AddQuestions = "questions:add";
     public const string UpdateQuestions = "questions:update";
 
-    public const string GetUsers = "users:read";    
+    public const string GetUsers = "users:read";
     public const string AddUsers = "users:add";
     public const string UpdateUsers = "users:update";
 

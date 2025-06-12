@@ -1,6 +1,4 @@
-﻿using SurveyBasket.Abstractions;
-
-namespace SurveyBasket.Services;
+﻿namespace SurveyBasket.Services;
 
 public interface IAuthService
 {

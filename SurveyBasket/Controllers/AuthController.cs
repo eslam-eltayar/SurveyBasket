@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Options;
-using SurveyBasket.Authentication;
 
 namespace SurveyBasket.Controllers;
 

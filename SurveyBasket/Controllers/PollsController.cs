@@ -1,6 +1,4 @@
 ﻿using Asp.Versioning;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Cors;
 using SurveyBasket.Authentication.Filters;
 
 namespace SurveyBasket.Controllers;
@@ -30,7 +28,7 @@ public class PollsController(IPollService pollService) : ControllerBase
 
     [MapToApiVersion(1)]
     [HttpGet("current")]
-    [Authorize(Roles = DefaultRoles.Member)]
+    [Authorize(Roles = DefaultRoles.Member.Name)]
     public async Task<IActionResult> GetCurrentV1(CancellationToken cancellationToken)
     {
         var result = await _pollService.GetCurrentAsyncV1(cancellationToken);
@@ -42,7 +40,7 @@ public class PollsController(IPollService pollService) : ControllerBase
 
     [MapToApiVersion(2)]
     [HttpGet("current")]
-    [Authorize(Roles = DefaultRoles.Member)]
+    [Authorize(Roles = DefaultRoles.Member.Name)]
     public async Task<IActionResult> GetCurrentV2(CancellationToken cancellationToken)
     {
         var result = await _pollService.GetCurrentAsyncV1(cancellationToken);
@@ -101,7 +99,7 @@ public class PollsController(IPollService pollService) : ControllerBase
             : result.ToProblem();
     }
 
-    [HttpPut("{id}/togglePublish")]
+    [HttpPut("{id}/toggle-publish")]
     [HasPermission(Permissions.UpdatePolls)]
     public async Task<IActionResult> TogglePublish([FromRoute] int id, CancellationToken cancellationToken)
     {

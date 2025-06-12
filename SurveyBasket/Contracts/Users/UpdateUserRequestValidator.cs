@@ -6,7 +6,7 @@ public class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequest>
     {
         RuleFor(x => x.Email)
            .NotEmpty()
-           .EmailAddress(); 
+           .EmailAddress();
 
         RuleFor(x => x.FirstName)
             .NotEmpty()

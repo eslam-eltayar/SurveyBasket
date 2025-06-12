@@ -1,6 +1,6 @@
 ﻿namespace SurveyBasket.Errors
 {
-    public static class PollErrors
+    public record PollErrors
     {
         public static readonly Error PollNotFound
             = new("Poll.NotFound", "No poll was found with given Id!", StatusCodes.Status404NotFound);

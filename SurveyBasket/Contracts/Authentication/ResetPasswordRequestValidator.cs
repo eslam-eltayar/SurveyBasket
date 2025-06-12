@@ -1,6 +1,4 @@
-﻿using SurveyBasket.Abstractions.Consts;
-
-namespace SurveyBasket.Contracts.Authentication
+﻿namespace SurveyBasket.Contracts.Authentication
 {
     public class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequest>
     {
@@ -12,7 +10,7 @@ namespace SurveyBasket.Contracts.Authentication
 
             RuleFor(x => x.Code)
                 .NotEmpty();
-                
+
             RuleFor(x => x.NewPassword)
                 .NotEmpty()
                 .Matches(RegexPattern.Password)

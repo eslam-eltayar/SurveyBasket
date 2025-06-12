@@ -8,9 +8,9 @@ public class RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDb
     private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
     private readonly ApplicationDbContext _context = context;
 
-    public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool? includeDisabled = false, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<RoleResponse>> GetAllAsync(bool includeDisabled = false, CancellationToken cancellationToken = default)
             => await _roleManager.Roles
-                     .Where(x => !x.IsDefault && (!x.IsDeleted || (includeDisabled.HasValue && includeDisabled.Value)))
+                     .Where(x => !x.IsDefault && (!x.IsDeleted || includeDisabled))
                      .ProjectToType<RoleResponse>()
                      .ToListAsync(cancellationToken);
 
@@ -48,7 +48,7 @@ public class RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDb
         var role = new ApplicationRole
         {
             Name = request.Name,
-            ConcurrencyStamp = Guid.NewGuid().ToString(),
+            ConcurrencyStamp = Guid.CreateVersion7().ToString(),
         };
 
         var result = await _roleManager.CreateAsync(role);

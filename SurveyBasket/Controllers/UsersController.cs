@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using SurveyBasket.Authentication.Filters;
+﻿using SurveyBasket.Authentication.Filters;
 using SurveyBasket.Contracts.Users;
 
 namespace SurveyBasket.Controllers

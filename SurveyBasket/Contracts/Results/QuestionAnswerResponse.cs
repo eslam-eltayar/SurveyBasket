@@ -4,5 +4,5 @@
         string Question,
         string Answer
     );
-    
+
 }

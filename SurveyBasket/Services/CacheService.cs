@@ -22,7 +22,7 @@ namespace SurveyBasket.Services
             await _distributedCache.SetStringAsync(key, JsonSerializer.Serialize(value), cancellationToken);
         }
 
-        public async Task RemoveAsync(string key, CancellationToken cancellationToken = default) 
+        public async Task RemoveAsync(string key, CancellationToken cancellationToken = default)
         {
             await _distributedCache.RemoveAsync(key, cancellationToken);
         }

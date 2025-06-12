@@ -1,6 +1,6 @@
 ﻿namespace SurveyBasket.Entities
 {
-    public sealed class VoteAnswer 
+    public sealed class VoteAnswer
     {
         public int Id { get; set; }
         public int VoteId { get; set; }

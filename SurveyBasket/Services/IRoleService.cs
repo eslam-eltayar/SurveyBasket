@@ -3,7 +3,7 @@
 namespace SurveyBasket.Services;
 public interface IRoleService
 {
-    Task<IEnumerable<RoleResponse>> GetAllAsync(bool? includeDisabled = false, CancellationToken cancellationToken = default);
+    Task<IEnumerable<RoleResponse>> GetAllAsync(bool includeDisabled = false, CancellationToken cancellationToken = default);
     Task<Result<RoleDetailsResponse>> GetByIdAsync(string id, CancellationToken cancellationToken = default);
     Task<Result<RoleDetailsResponse>> CreateAsync(RoleRequest request, CancellationToken cancellationToken = default);
     Task<Result> UpdateAsync(string id, RoleRequest request, CancellationToken cancellationToken = default);

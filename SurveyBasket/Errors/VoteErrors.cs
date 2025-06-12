@@ -1,11 +1,11 @@
 ﻿namespace SurveyBasket.Errors
 {
-    public static class VoteErrors
+    public record VoteErrors
     {
         public static readonly Error InvalidQuestion
             = new("Vote.InvalidQuestion", "InvalidQuestion!", StatusCodes.Status404NotFound);
-        
-        
+
+
         public static readonly Error InvalidAnswer
             = new("Vote.InvalidAnswer", "InvalidAnswer!", StatusCodes.Status404NotFound);
 

@@ -33,8 +33,7 @@ namespace SurveyBasket.Services
                     .ToListAsync();
             }
 
-            //TODO: Select members only
-            var users = await _userManager.Users.ToListAsync();
+            var users = await _userManager.GetUsersInRoleAsync(DefaultRoles.Member.Name);
 
             var origin = _httpContextAccessor.HttpContext?.Request.Headers.Origin;
 

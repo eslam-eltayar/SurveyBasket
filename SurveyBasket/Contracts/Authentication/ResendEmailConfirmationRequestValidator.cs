@@ -6,7 +6,7 @@
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
-                .EmailAddress();    
+                .EmailAddress();
         }
     }
 }

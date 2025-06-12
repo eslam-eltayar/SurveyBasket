@@ -1,6 +1,6 @@
 ﻿namespace SurveyBasket.Errors
 {
-    public static class RoleErrors
+    public record RoleErrors
     {
         public static readonly Error RoleNotFound
             = new("Role.NotFound", "No Role was found with given Id!", StatusCodes.Status404NotFound);

@@ -5,10 +5,8 @@ using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
 using SurveyBasket.Authentication;
 using SurveyBasket.Authentication.Filters;
 using SurveyBasket.Extensions;
@@ -39,13 +37,6 @@ public static class DependencyInjection
                    .AllowAnyHeader()
                    .AllowCredentials()
                    ));
-
-
-        ///options.AddPolicy("MyPolicy", builder =>
-        ///             builder.WithOrigins(allowedOrigins!)
-        ///                    .AllowAnyMethod()
-        ///                    .AllowAnyHeader()
-        ///));
 
         services.AddAuthConfig(configuration);
 
@@ -86,7 +77,10 @@ public static class DependencyInjection
             .AddUrlGroup(name: "metaApi", uri: new Uri("https://www.facebook.com"), tags: ["api"])
             .AddCheck<MailProviderHealthCheck>(name: "Mail Provider");
 
-        services.Configure<MailSettings>(configuration.GetSection(nameof(MailSettings))); // Bind MailSettings section to the MailSettings class
+        services.AddOptions<MailSettings>()
+                .BindConfiguration(nameof(MailSettings))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
 
         services.AddRateLimiterService();
 
@@ -106,6 +100,9 @@ public static class DependencyInjection
             options.GroupNameFormat = "'v'V"; // Format for API version in the URL
             options.SubstituteApiVersionInUrl = true; // Substitute the API version in the URL
         });
+
+
+        //services.AddEndpointsApiExplorer().AddOpenApi();
 
         return services;
     }

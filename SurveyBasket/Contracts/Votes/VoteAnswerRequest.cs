@@ -4,5 +4,5 @@
         int QuestionId,
         int AnswerId
         );
-    
+
 }

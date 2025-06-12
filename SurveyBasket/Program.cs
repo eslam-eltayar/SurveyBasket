@@ -1,10 +1,9 @@
 using Hangfire;
-using Hangfire.Dashboard;
 using HangfireBasicAuthenticationFilter;
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 using SurveyBasket;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using HealthChecks.UI.Client;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -73,7 +72,7 @@ app.MapControllers();
 
 app.UseExceptionHandler(); // Use the global exception handler
 
-app.UseRateLimiter(); 
+app.UseRateLimiter();
 
 app.MapHealthChecks("_health", new HealthCheckOptions
 {

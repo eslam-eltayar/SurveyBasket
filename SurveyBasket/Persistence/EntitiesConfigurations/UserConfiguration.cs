@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-
-namespace SurveyBasket.Persistence.EntitiesConfigurations;
+﻿namespace SurveyBasket.Persistence.EntitiesConfigurations;
 
 public class UserConfiguration : IEntityTypeConfiguration<ApplicationUser>
 {
@@ -17,21 +15,19 @@ public class UserConfiguration : IEntityTypeConfiguration<ApplicationUser>
 
         // Default Data 
 
-        var passwordHasher = new PasswordHasher<ApplicationUser>();
-
         builder.HasData(new ApplicationUser
         {
-            Id = DefaultUsers.AdminId,
-            Email = DefaultUsers.AdminEmail,
+            Id = DefaultUsers.Admin.Id,
+            Email = DefaultUsers.Admin.Email,
             FirstName = "Survey Basket",
             LastName = "Admin",
-            UserName = DefaultUsers.AdminEmail,
-            NormalizedUserName = DefaultUsers.AdminEmail.ToUpper(),
-            ConcurrencyStamp = DefaultUsers.AdminConcurrencyStamp,
-            NormalizedEmail = DefaultUsers.AdminEmail.ToUpper(),
-            SecurityStamp = DefaultUsers.AdminSecurityStamp,
+            UserName = DefaultUsers.Admin.Email,
+            NormalizedUserName = DefaultUsers.Admin.Email.ToUpper(),
+            ConcurrencyStamp = DefaultUsers.Admin.ConcurrencyStamp,
+            NormalizedEmail = DefaultUsers.Admin.Email.ToUpper(),
+            SecurityStamp = DefaultUsers.Admin.SecurityStamp,
             EmailConfirmed = true,
-            PasswordHash = passwordHasher.HashPassword(null!, DefaultUsers.AdminPassword)
+            PasswordHash = DefaultUsers.Admin.PasswordHash
         });
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace SurveyBasket.Errors
 {
-    public static class QuestionErrors
+    public record QuestionErrors
     {
         public static readonly Error QuestionNotFound
             = new("Question.NotFound", "No Question was found with given Id!", StatusCodes.Status404NotFound);
